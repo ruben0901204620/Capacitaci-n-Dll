@@ -1,0 +1,9 @@
+//Ejecución//
+        void cargardatos() {
+
+
+
+            combo1.llenarse("empleados","codigo_empleado","puesto");
+
+
+        }

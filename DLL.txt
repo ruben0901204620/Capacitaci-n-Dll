@@ -1,0 +1,133 @@
+//// librerias//// 
+using System.Data;
+using System.Data.Odbc;
+
+
+///Modelo///
+ Conexion con = new Conexion();
+ public string[] llenarCmb(string tabla, string campo1, string campo2)
+        {
+
+            string[] Campos = new string[300];
+            string[] auto = new string[300];
+            int i = 0;
+            string sql = "SELECT " + campo1 + "," +campo2+ " FROM " + tabla + " where estado = 1 ;";
+
+            try
+            {
+                OdbcCommand command = new OdbcCommand(sql, con.conexion());
+                OdbcDataReader reader = command.ExecuteReader();
+                while (reader.Read())
+                {
+
+                    Campos[i] = reader.GetValue(0).ToString() + "-" + reader.GetValue(1).ToString();
+                    i++;
+             
+
+                }
+
+                                 
+                
+
+            }
+            catch (Exception ex) { Console.WriteLine(ex.Message.ToString() + " \nError en asignarCombo, revise los parametros \n -" + tabla + "\n -" + campo1); }
+
+
+            return Campos;
+           
+
+
+        }
+
+/// Modelo 2 //
+
+public DataTable obtener(string tabla, string campo1, string campo2) {
+
+            string sql = "SELECT " + campo1 + "," + campo2 + " FROM " + tabla + " where estado = 1  ;";
+
+            OdbcCommand command = new OdbcCommand(sql, con.conexion());
+            OdbcDataAdapter adaptador = new OdbcDataAdapter(command);
+            DataTable dt = new DataTable();
+            adaptador.Fill(dt);
+
+
+            return dt;
+        }
+
+///Controlador///
+
+Sentencias sn = new Sentencias();
+
+  public string[] items(string tabla, string campo1, string campo2)
+        {
+            string[] Items = sn.llenarCmb(tabla, campo1, campo2);
+
+            return Items;
+
+
+        }
+
+///Controlador 2///
+
+ public DataTable enviar(string tabla, string campo1, string campo2) {
+
+            
+
+            var dt1= sn.obtener(tabla, campo1, campo2);
+
+            return dt1;
+        }
+
+
+///Vista///
+
+  Sentencias sn = new Sentencias();
+
+        public void llenarse(string tabla, string campo1, string campo2) {
+
+            string tbl = tabla;
+            string cmp1 = campo1;
+            string cmp2 = campo2;
+          
+
+           
+            /*nombre del cmb*/.ValueMember = "numero";
+            /*nombre del cmb*/.DisplayMember = "nombre";
+
+            string[] items = cn.items(tabla,campo1, campo2);
+
+
+
+            for (int i = 0; i < items.Length; i++)
+            {
+                if (items[i] != null)
+                {
+                    if (items[i] != "")
+                    {
+                        /*nombre del cmb*/.Items.Add(items[i]);
+                    }
+                }
+
+            }
+
+            var dt2 = cn.enviar(tabla, campo1, campo2);
+            AutoCompleteStringCollection coleccion = new AutoCompleteStringCollection();
+            foreach (DataRow row in dt2.Rows)
+            {
+
+                coleccion.Add(Convert.ToString(row[campo1]) + "-"+ Convert.ToString(row[campo2]));
+                coleccion.Add(Convert.ToString(row[campo2]) + "-" + Convert.ToString(row[campo1]));
+
+
+            }
+
+            /*nombre del cmb*/.AutoCompleteCustomSource = coleccion;
+            /*nombre del cmb*/.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
+            /*nombre del cmb*/.AutoCompleteSource = AutoCompleteSource.CustomSource;
+
+
+        }
+
+
+
+
